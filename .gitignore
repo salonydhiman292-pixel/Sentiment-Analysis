@@ -1,0 +1,7 @@
+# Ignored files
+venv/
+__pycache__/
+.artifacts/
+*.pyc
+.env
+.DS_Store

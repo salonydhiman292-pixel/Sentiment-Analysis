@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ app_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="/static/brand_icon.png" class="brand-icon" alt="Sentiment Dashboard Icon"
+          style="width: 48px; height: 48px; object-fit: cover; border-radius: 12px; border: 2px solid rgba(255,255,255,0.1); background: none; display: flex; align-items: center; justify-content: center;" />
+        <div class="brand-text">
+          <div class="brand-title">E‑Consultation</div>
+          <div class="brand-subtitle">Sentiment Dashboard</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item active" href="#" aria-current="page">
+          <span class="nav-dot"></span>
+          Dashboard
+        </a>
+        <a class="nav-item" href="#report">
+          <span class="nav-dot"></span>
+          Report
+        </a>
+      </nav>
+
+      <div class="sidebar-footer" id="about">
+        <div class="mini subtle" style="margin-top:12px; display:flex; flex-direction:column; gap:6px;">
+          <span>Made by Pratyaksh Tomar</span>
+          <span>&copy; 2026 | All Rights Reserved</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="page-title">
+          <div class="h1">E‑Consultation Sentiment Analysis Dashboard</div>
+          <div class="h2">Upload comments, analyze sentiment, and export a detailed PDF report.</div>
+        </div>
+
+        <div class="topbar-actions">
+          <a id="downloadReportBtn" class="btn btn-primary disabled" href="#" target="_blank" rel="noopener">
+            Download PDF Report
+          </a>
+          <label class="btn btn-secondary file-btn">
+            Upload New File
+            <input id="fileInput" type="file" accept=".csv" />
+          </label>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="upload-strip">
+          <div class="upload-left">
+            <div class="label">Uploaded file</div>
+            <div id="uploadedFileName" class="value">None</div>
+          </div>
+          <div class="upload-right">
+            <div id="statusPill" class="pill">Waiting for upload</div>
+          </div>
+        </div>
+
+        <section id="analysisSection" class="hidden-before">
+          <section class="kpi-grid">
+            <div class="card kpi">
+              <div class="kpi-title">Total Comments</div>
+              <div id="kpiTotal" class="kpi-value">—</div>
+            </div>
+            <div class="card kpi">
+              <div class="kpi-title">Positive</div>
+              <div class="kpi-value-row">
+                <div id="kpiPositive" class="kpi-value">—</div>
+                <div id="kpiPositivePct" class="kpi-sub">—</div>
+              </div>
+            </div>
+            <div class="card kpi">
+              <div class="kpi-title">Negative</div>
+              <div class="kpi-value-row">
+                <div id="kpiNegative" class="kpi-value">—</div>
+                <div id="kpiNegativePct" class="kpi-sub">—</div>
+              </div>
+            </div>
+            <div class="card kpi">
+              <div class="kpi-title">Neutral</div>
+              <div class="kpi-value-row">
+                <div id="kpiNeutral" class="kpi-value">—</div>
+                <div id="kpiNeutralPct" class="kpi-sub">—</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Sentiment Distribution</div>
+                <div class="card-subtitle">Counts by label</div>
+              </div>
+              <div class="card-body">
+                <canvas id="distChart" height="150"></canvas>
+              </div>
+              <div class="card-footer subtle">
+                Sentiment score <span id="sentimentScore" class="mono">—</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Word Cloud</div>
+                <div class="card-subtitle">Most frequent terms</div>
+              </div>
+              <div class="card-body">
+                <div class="img-frame">
+                  <img id="wordcloudImg" alt="Word cloud" />
+                </div>
+                <div id="topTerms" class="terms"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Generated Summary</div>
+                <div class="card-subtitle">LSA summary of all comments</div>
+              </div>
+              <div class="card-body">
+                <div id="summaryBox" class="callout">Upload a CSV to generate a summary.</div>
+              </div>
+            </div>
+
+            <div class="card" id="report">
+              <div class="card-header">
+                <div class="card-title">Report Preview</div>
+                <div class="card-subtitle">Live PDF preview of the generated report</div>
+              </div>
+              <div class="card-body">
+                <div class="pdf-frame-wrap">
+                  <iframe id="pdfPreview" class="pdf-frame" title="PDF preview"></iframe>
+                  <div id="pdfPlaceholder" class="subtle small">
+                    Upload a CSV to generate and preview the PDF report here.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div class="card-title">Sample of Analyzed Comments</div>
+              <div class="card-subtitle">Showing first 100 rows</div>
+            </div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table class="table" id="resultsTable">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Comment</th>
+                      <th>Sentiment</th>
+                      <th>Polarity</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>
